@@ -5,11 +5,12 @@ import { createBookFromForm } from "./task4-integration";
 import { applyFilters, filterByAuthor, filterByMinYear } from "./task3-filters";
 
 const form = document.querySelector("#bookForm") as HTMLFormElement;
-const filterForm = document.querySelector("#filters") as HTMLFormElement;
+const applyButton = document.querySelector("#applyFilters") as HTMLButtonElement;
 const authorInput = document.querySelector("#filterAuthor") as HTMLInputElement;
 const yearInput = document.querySelector("#filterYear") as HTMLInputElement;
 const bookList = document.querySelector("#bookList") as HTMLDivElement;
-const counter = document.querySelector("#counter") as HTMLSpanElement;
+const counter = document.createElement("p");
+bookList.before(counter);
 const errorMessage = document.querySelector("#errorMessage") as HTMLDivElement;
 
 let catalog: Catalog = {
@@ -80,9 +81,8 @@ form.addEventListener("submit", event => {
   }
 });
 
-filterForm.addEventListener("submit", event => {
+applyButton.addEventListener("click", event => {
   event.preventDefault();
   refreshList();
 });
-filterForm.addEventListener("reset", () => queueMicrotask(refreshList));
 refreshList();
