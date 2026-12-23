@@ -1,37 +1,24 @@
-// Задание 4: Интеграция с DOM (Парсинг сырых данных)
-// Преобразование данных из HTML-формы в строго типизированный объект
+import type { Book } from "./task1-types";
 
-import { Book } from "./task1-types";
-
-/**
- * Создаёт объект Book из данных HTML-формы.
- * 
- * ВАЖНО: Данные из формы всегда приходят как строки. 
- * Ваша задача — преобразовать их в правильные типы и проверить границы значений.
- */
 export function createBookFromForm(formData: FormData): Book {
+  const title = String(formData.get("title") ?? "").trim();
+  const authors = String(formData.get("authors") ?? "")
+    .split(",").map(author => author.trim()).filter(author => author.length > 0);
+  if (!title || !authors.length) {
+    throw new Error("Укажите название и хотя бы одного автора");
+  }
 
-  // TODO 1: Получите сырые значения полей формы
-  // Используйте formData.get("fieldName") as string
-  // Поля: title, authors, year, rating
+  const yearText = String(formData.get("year") ?? "").trim();
+  const ratingText = String(formData.get("rating") ?? "").trim();
+  const year = yearText ? parseInt(yearText, 10) : undefined;
+  const rating = ratingText ? parseFloat(ratingText) : undefined;
 
-  // TODO 2: Обработайте авторов
-  // Разбейте строку по запятой, уберите лишние пробелы (trim), 
-  // отфильтруйте пустые строки. Результат должен быть массивом string[].
-
-
-  // TODO 3: Преобразуйте год
-  // Если поле года заполнено, преобразуйте строку в число через parseInt(str, 10).
-  // Если поле пустое, значение должно остаться undefined.
-
-  
-  // TODO 4: Преобразуйте и ВАЛИДИРУЕМ рейтинг
-  // Если поле рейтинга заполнено, преобразуйте строку в число через parseFloat.
-  // Проверьте: если полученное число меньше 0 или больше 5, 
-  // выбросьте ошибку: throw new Error("Рейтинг должен быть числом от 0 до 5");
-  // Если поле пустое, значение должно остаться undefined.
-
-  // TODO 5: Сгенерируйте уникальный ID
-  // Используйте встроенную функцию crypto.randomUUID()
-
-  // TODO 6: Верните итоговый объект Book
+  if (year !== undefined && (!/^\d+$/.test(yearText) || year < 1 || year > 9999)) {
+    throw new Error("Год должен быть целым числом от 1 до 9999");
+  }
+  if (rating !== undefined && (!Number.isFinite(rating) ||
+      Number(ratingText) !== rating || rating < 0 || rating > 5)) {
+    throw new Error("Рейтинг должен быть числом от 0 до 5");
+  }
+  return { id: crypto.randomUUID(), title, authors, year, rating };
+}
